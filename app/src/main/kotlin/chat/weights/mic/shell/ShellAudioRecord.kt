@@ -1,6 +1,5 @@
 package chat.weights.mic.shell
 
-import android.content.AttributionSource
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -43,7 +42,7 @@ object ShellAudioRecord {
         rec?.release()
         val why = built.exceptionOrNull()?.brief() ?: "state=${rec?.state}"
         return try {
-            viaNativeSetup(source, sampleRate, bufBytes)
+            viaNativeSetup(source, sampleRate, bufBytes, ctx)
         } catch (t: Throwable) {
             throw IllegalStateException("录音初始化失败（builder：$why；native_setup：${t.brief()}）")
         }
@@ -51,7 +50,7 @@ object ShellAudioRecord {
 
     private fun field(name: String) = AudioRecord::class.java.getDeclaredField(name).apply { isAccessible = true }
 
-    private fun viaNativeSetup(source: Int, sampleRate: Int, bufBytes: Int): AudioRecord {
+    private fun viaNativeSetup(source: Int, sampleRate: Int, bufBytes: Int, ctx: Context): AudioRecord {
         val cls = AudioRecord::class.java
         val rec = cls.getDeclaredConstructor(Long::class.javaPrimitiveType).apply { isAccessible = true }.newInstance(0L)
         field("mRecordingState").setInt(rec, AudioRecord.RECORDSTATE_STOPPED)
@@ -91,7 +90,7 @@ object ShellAudioRecord {
         // ChannelMasks replaces the first two integers (channelMask and channelIndexMask).
         val preInts = ArrayDeque(if (cmType != null) listOf(fmt, bufBytes) else listOf(chMask, 0, fmt, bufBytes))
 
-        var scoped: AutoCloseable? = null
+        var attribution: Parcel? = null
         try {
             val args = arrayOfNulls<Any>(pt.size)
             var intArrays = 0
@@ -105,10 +104,10 @@ object ShellAudioRecord {
                         ?: throw IllegalStateException("native_setup 参数表对不上：${sig(pt)}")) else 0
                     t == Long::class.javaPrimitiveType -> 0L
                     t == String::class.java -> ShellContext.SHELL_PKG
-                    t == Parcel::class.java -> {
-                        val st = attributionParcelState()
-                        scoped = st
-                        st.javaClass.getDeclaredMethod("getParcel").apply { isAccessible = true }.invoke(st) as Parcel
+                    t == Parcel::class.java && Build.VERSION.SDK_INT >= 31 -> Parcel.obtain().apply {
+                        attribution = this
+                        ctx.attributionSource.writeToParcel(this, 0)
+                        setDataPosition(0)
                     }
                     t == cmType -> channelMasks
                     t == Boolean::class.javaPrimitiveType -> false
@@ -119,20 +118,12 @@ object ShellAudioRecord {
             val r = setup.invoke(rec, *args) as Int
             check(r == AudioRecord.SUCCESS) { "native_setup 返回 $r（${sig(pt)}）" }
         } finally {
-            scoped?.close()
+            attribution?.recycle()
         }
         field("mSampleRate").setInt(rec, srArr[0])
         field("mSessionId").setInt(rec, session[0])
         field("mState").setInt(rec, AudioRecord.STATE_INITIALIZED)
         return rec
-    }
-
-    /** The caller must close the returned parcel. */
-    @android.annotation.SuppressLint("NewApi")
-    private fun attributionParcelState(): AutoCloseable {
-        val src = AttributionSource.Builder(REC_UID).setPackageName(ShellContext.SHELL_PKG).build()
-        return AttributionSource::class.java.getDeclaredMethod("asScopedParcelState")
-            .apply { isAccessible = true }.invoke(src) as AutoCloseable
     }
 
     private fun sig(pt: Array<Class<*>>) = pt.joinToString(",", "(", ")") { it.simpleName }
