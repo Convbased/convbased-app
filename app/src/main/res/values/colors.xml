@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Convbased web palette (cbs-bg-100) and its PWA icon's background. -->
+    <color name="window_background">#FF1D1F21</color>
+    <color name="ic_launcher_background">#FF23262F</color>
+</resources>
