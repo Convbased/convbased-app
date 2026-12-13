@@ -12,8 +12,8 @@ android {
         // AudioPolicy injection (loop-back mix of recorders) needs Android 10.
         minSdk = 29
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = providers.gradleProperty("versionCode").map { it.toInt() }.getOrElse(1)
+        versionName = providers.gradleProperty("versionName").getOrElse("0.1.0")
         ndk { abiFilters += "arm64-v8a" }
     }
 
