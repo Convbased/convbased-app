@@ -4,15 +4,7 @@
 
 The app streams microphone audio to [Convbased](https://weights.chat/) over WebRTC for conversion. **All apps using a supported recording source receive the converted audio.** Cellular calls and Bluetooth microphones are unsupported.
 
-## Build and install
-
-Use JDK 21, Android SDK Platform 37.2 and Build Tools 36.0.0. Connect an arm64 phone running Android 10 or later with USB debugging enabled.
-
-```sh
-./gradlew installDebug
-```
-
-On Windows, run `.\gradlew.bat installDebug`. Use `assembleDebug` to build the APK without installing it.
+**[Download the APK](https://github.com/Convbased/microphone/releases/latest/download/Convbased-Microphone-arm64.apk)** for Android 10 or later (arm64).
 
 ## Try a voice
 
@@ -37,6 +29,18 @@ CLASSPATH="$apk" setsid nohup app_process -Djava.class.path="$apk" /system/bin \
 ```
 
 </details>
+
+## Build from source
+
+Use JDK 21, Android SDK Platform 37.2 and Build Tools 36.0.0. Connect a phone with USB debugging enabled.
+
+```sh
+./gradlew installDebug
+```
+
+On Windows, run `.\gradlew.bat installDebug`. Use `assembleDebug` to build the APK without installing it.
+
+Publishing a GitHub release with a tag such as `v0.1.0` runs the [Android workflow](.github/workflows/android.yml) and attaches a signed APK.
 
 ## Audio routing
 
