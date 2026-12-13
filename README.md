@@ -1,0 +1,49 @@
+![Convbased Microphone for Android. Voice controls and model picker with sample data.](.github/microphone.webp)
+
+**Convbased Microphone** is a virtual mic for Android. Choose a voice, then record a voice note or join a game chat in your usual app.
+
+The app streams microphone audio to [Convbased](https://weights.chat/) over WebRTC for conversion. **All apps using a supported recording source receive the converted audio.** Cellular calls and Bluetooth microphones are unsupported.
+
+## Build and install
+
+Use JDK 21, Android SDK Platform 37.2 and Build Tools 36.0.0. Connect an arm64 phone running Android 10 or later with USB debugging enabled.
+
+```sh
+./gradlew installDebug
+```
+
+On Windows, run `.\gradlew.bat installDebug`. Use `assembleDebug` to build the APK without installing it.
+
+## Try a voice
+
+1. Start [Shizuku](https://shizuku.rikka.app/download/) and authorize Convbased Microphone, or grant the app root access.
+2. Create an [API key](https://weights.chat/app/open-center) with the `realtime` scope. Paste it into the app and tap **选择** to pick a voice.
+3. Tap **开始变声** (Start). When **变声中** appears, record a short voice note in another app.
+4. Tap **停止** (Stop) in the app or notification to restore the normal microphone.
+
+Pitch, formant and auto-tune changes apply live. Switching voices reconnects the stream. The web console shares the settings for that key.
+
+<details>
+<summary>Start the virtual microphone with adb</summary>
+
+Without Shizuku or root, open the app and run this command on a connected computer. Repeat it after the app process exits.
+
+```sh
+adb shell 'pkg=chat.weights.mic
+apk=$(pm path "$pkg" | cut -d: -f2)
+CLASSPATH="$apk" setsid nohup app_process -Djava.class.path="$apk" /system/bin \
+  --nice-name="$pkg:vmic" "$pkg.shell.ShellMain" "$pkg" \
+  >"/data/local/tmp/$pkg.log" 2>&1 </dev/null &'
+```
+
+</details>
+
+## Audio routing
+
+[VirtualMic](app/src/main/kotlin/chat/weights/mic/shell/VirtualMic.kt) runs as Android’s shell user. It feeds the converted audio into an `AudioPolicy` mix. During gaps, the mix plays near-silent dither to keep recorders open. Raw microphone audio stays out of the mix.
+
+[CloudSession](app/src/main/kotlin/chat/weights/mic/cloud/CloudSession.kt) keeps streaming in the background, even when no other app is recording. The app stores the key in private preferences and requests a battery optimization exemption.
+
+## License
+
+[GPL-3.0](LICENSE). The virtual microphone is adapted from [MicMask](https://github.com/Taocrypt/MicMask). See [third-party notices](NOTICE.md).
