@@ -3,6 +3,18 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// The release workflow sets releaseVersion to the version in the v* tag.
+val releaseVersion = providers.gradleProperty("releaseVersion").orNull
+
+// Pack MAJOR.MINOR.PATCH into one integer so newer releases install over older ones.
+fun versionCodeOf(version: String): Int {
+    val match = requireNotNull(Regex("""(\d+)\.(\d{1,3})\.(\d{1,3})""").matchEntire(version)) {
+        "releaseVersion must be MAJOR.MINOR.PATCH with MINOR and PATCH below 1000, got $version"
+    }
+    val (major, minor, patch) = match.destructured
+    return major.toInt() * 1_000_000 + minor.toInt() * 1_000 + patch.toInt()
+}
+
 android {
     namespace = "chat.weights.mic"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -12,8 +24,8 @@ android {
         // AudioPolicy injection (loop-back mix of recorders) needs Android 10.
         minSdk = 29
         targetSdk = 34
-        versionCode = providers.gradleProperty("versionCode").map { it.toInt() }.getOrElse(1)
-        versionName = providers.gradleProperty("versionName").getOrElse("0.1.0")
+        versionCode = releaseVersion?.let { versionCodeOf(it) } ?: 1
+        versionName = releaseVersion ?: "0.1.0"
         ndk { abiFilters += "arm64-v8a" }
     }
 

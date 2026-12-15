@@ -25,8 +25,7 @@ jobs:
       - name: Build release APK
         run: |
           if [[ "$GITHUB_EVENT_NAME" == release ]]; then
-            export ORG_GRADLE_PROJECT_versionName="${GITHUB_REF_NAME#v}"
-            export ORG_GRADLE_PROJECT_versionCode="$GITHUB_RUN_NUMBER"
+            export ORG_GRADLE_PROJECT_releaseVersion="${GITHUB_REF_NAME#v}"
           fi
           ./gradlew :app:assembleRelease
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
