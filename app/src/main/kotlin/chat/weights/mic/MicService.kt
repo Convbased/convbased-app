@@ -91,6 +91,7 @@ class MicService : Service() {
         _state.value = after
     }
 
+    // The notification lasts for the whole service. The app shows the current cloud status.
     private fun notification(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "云端变声", NotificationManager.IMPORTANCE_LOW))
@@ -98,8 +99,8 @@ class MicService : Service() {
         val stop = PendingIntent.getService(this, 1, Intent(this, MicService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("云端变声运行中")
-            .setContentText("其他应用录到的是变声后的声音")
+            .setContentTitle("麦克风服务运行中")
+            .setContentText("打开应用查看变声状态，用完请点“停止”")
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, "停止", stop).build())
             .setOngoing(true)

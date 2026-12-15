@@ -10,10 +10,10 @@ The app streams microphone audio to [Convbased](https://weights.chat/) over WebR
 
 1. Start [Shizuku](https://shizuku.rikka.app/download/) and authorize Convbased Microphone, or grant the app root access.
 2. Create an [API key](https://weights.chat/app/open-center) with the `realtime` scope. Paste it into the app and tap **选择** to pick a voice.
-3. Tap **开始变声** (Start). When **变声中** appears, record a short voice note in another app.
+3. Tap **开始变声** (Start). The service notification can appear while the app is still connecting. Wait for **变声中** in the app before recording a voice note.
 4. Tap **停止** (Stop) in the app or notification to restore the normal microphone.
 
-Pitch, formant and auto-tune changes apply live. Switching voices reconnects the stream. The web console shares the settings for that key.
+Pitch, formant and auto-tune changes apply live. Switching voices reconnects the stream. During conversion, the app checks the [web console](https://weights.chat/app/open-center) every 20 seconds for changes to the same key. If streaming is disabled, turn on **实时服务** in the console.
 
 <details>
 <summary>Start the virtual microphone with adb</summary>

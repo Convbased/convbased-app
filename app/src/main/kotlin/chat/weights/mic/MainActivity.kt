@@ -148,6 +148,7 @@ private fun Screen() {
             Shizuku.removeRequestPermissionResultListener(granted)
         }
     }
+    // Start the service even if the user declines notifications.
     val notify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { MicService.start(ctx) }
     fun start() {
         if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
