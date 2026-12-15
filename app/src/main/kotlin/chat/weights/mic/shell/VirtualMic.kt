@@ -331,7 +331,8 @@ class VirtualMic(base: Context) : IVirtualMic.Stub() {
         private val vivo = Build.MANUFACTURER.equals("vivo", true) || Build.BRAND.equals("vivo", true) || Build.BRAND.equals("iqoo", true)
         private val bufBytes = maxOf(AudioRecord.getMinBufferSize(SR, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), SR / 50 * 2 * 2)
         private var opened = -1
-        private var micId = -1
+        // Set after Android routes our capture into the injection mix (seen on Xiaomi).
+        private var pinMic = false
         private var aec: AcousticEchoCanceler? = null
         private var fails = 0
         private var failWindow = 0L
@@ -366,8 +367,9 @@ class VirtualMic(base: Context) : IVirtualMic.Stub() {
                 ShellAudioRecord.create(source, SR, bufBytes, ctx)
             }
             if (AcousticEchoCanceler.isAvailable()) aec = AcousticEchoCanceler.create(r.audioSessionId)?.apply { enabled = true }
-            // Some Xiaomi builds select the remote submix unless we specify a physical device.
-            pickMic()?.let { micId = it.id; r.setPreferredDevice(it) }
+            // Android applies our device choice to every app recording from the same source, so call apps would get raw mic audio.
+            // Request the built-in mic only after Android routes our capture into the injection mix.
+            if (pinMic) builtinMic()?.let { r.setPreferredDevice(it) }
             r.startRecording()
             synchronized(recLock) { rec = r }
             opened = source
@@ -394,7 +396,10 @@ class VirtualMic(base: Context) : IVirtualMic.Stub() {
             val now = System.nanoTime()
             if (now - tickAt < 1_000_000_000L) return
             tickAt = now
-            pickMic()?.let { if (it.id != micId) { micId = it.id; rec?.setPreferredDevice(it) } }
+            if (!pinMic && rec?.routedDevice?.type == AudioDeviceInfo.TYPE_REMOTE_SUBMIX) {
+                pinMic = true
+                builtinMic()?.let { rec?.setPreferredDevice(it) }
+            }
             val tg = targets
             if (tg.isNotEmpty()) targetAt = now
             if (!pinned && !a11yOn) {
@@ -427,11 +432,8 @@ class VirtualMic(base: Context) : IVirtualMic.Stub() {
 
         private fun headsetOut() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in HEADSET_OUT }
 
-        private fun pickMic(): AudioDeviceInfo? {
-            val ins = am.getDevices(AudioManager.GET_DEVICES_INPUTS)
-            return ins.firstOrNull { it.type == AudioDeviceInfo.TYPE_USB_HEADSET || it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET }
-                ?: ins.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }
-        }
+        private fun builtinMic(): AudioDeviceInfo? =
+            am.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }
     }
 
     /** Update the audio service's accessibility UIDs while preserving enabled services. */
