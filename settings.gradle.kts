@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ConvbasedMic"
+rootProject.name = "ConvbasedApp"
 include(":app")

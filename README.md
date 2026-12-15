@@ -1,6 +1,6 @@
-![Convbased Microphone for Android. Voice controls and model picker with sample data.](.github/microphone.webp)
+![Convbased App for Android. Voice controls and model picker with sample data.](.github/microphone.webp)
 
-**Convbased Microphone** is a virtual mic for Android. Choose a voice, then record a voice note or join a game chat in your usual app.
+**Convbased App** is a virtual mic for Android. Choose a voice, then record a voice note or join a game chat in your usual app.
 
 The app streams microphone audio to [Convbased](https://weights.chat/) over WebRTC for conversion. **All apps using a supported recording source receive the converted audio.** Cellular calls and Bluetooth microphones are unsupported.
 
@@ -8,7 +8,7 @@ The app streams microphone audio to [Convbased](https://weights.chat/) over WebR
 
 ## Try a voice
 
-1. Start [Shizuku](https://shizuku.rikka.app/download/) and authorize Convbased Microphone, or grant the app root access.
+1. Start [Shizuku](https://shizuku.rikka.app/download/) and authorize Convbased App, or grant the app root access.
 2. Create an [API key](https://weights.chat/app/open-center) with the `realtime` scope. Paste it into the app and tap **选择** to pick a voice.
 3. Tap **开始变声** (Start). The service notification can appear while the app is still connecting. Wait for **变声中** in the app before recording a voice note.
 4. Tap **停止** (Stop) in the app or notification to restore the normal microphone.

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Convbased Microphone is released under the [GNU General Public License v3.0](LICENSE).
+Convbased App is licensed under the [GNU General Public License v3.0](LICENSE).
 
 ## MicMask
 
