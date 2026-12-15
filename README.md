@@ -4,7 +4,7 @@
 
 The app streams microphone audio to [Convbased](https://weights.chat/) over WebRTC for conversion. **All apps using a supported recording source receive the converted audio.** Cellular calls and Bluetooth microphones are unsupported.
 
-**[Download the APK](https://github.com/Convbased/convbased-app/releases/latest/download/Convbased-Microphone-arm64.apk)** for Android 10 or later (arm64).
+**[Download the APK](https://github.com/Convbased/convbased-app/releases/latest/download/Convbased-App-arm64.apk)** for Android 10 or later (arm64).
 
 ## Try a voice
 
