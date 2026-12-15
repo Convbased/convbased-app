@@ -119,6 +119,7 @@ private fun Screen() {
     val device = remember(key) { Device.of(key) }
     val voice by device.state.collectAsState()
     var denoise by remember { mutableStateOf(Prefs.denoise(ctx)) }
+    var monitor by remember { mutableStateOf(Prefs.monitor(ctx)) }
     var readError by remember { mutableStateOf("") }
     var choosing by remember { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -200,6 +201,11 @@ private fun Screen() {
                         Text("降噪", style = Cbs.sm, color = Cbs.Text200, modifier = Modifier.weight(1f))
                         GlassSwitch("降噪", denoise) { denoise = it; Prefs.setDenoise(ctx, it) }
                     }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("监听", style = Cbs.sm, color = Cbs.Text200, modifier = Modifier.weight(1f))
+                        GlassSwitch("监听", monitor) { monitor = it; Prefs.setMonitor(ctx, it) }
+                    }
+                    if (monitor) Text("请戴耳机，外放的声音会被麦克风录进去", style = Cbs.xs, color = Cbs.Text400)
                     if (st.running) {
                         Field("音量") {
                             Row(verticalAlignment = Alignment.CenterVertically) {

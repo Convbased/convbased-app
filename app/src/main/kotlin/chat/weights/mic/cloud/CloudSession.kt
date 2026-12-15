@@ -81,7 +81,8 @@ class CloudSession(
         .setInputSampleRate(SR).setOutputSampleRate(SR)
         .setUseStereoInput(false).setUseStereoOutput(false)
         .setUseHardwareAcousticEchoCanceler(false).setUseHardwareNoiseSuppressor(false)
-        // Muted playout clocks the receiver. The sink routes audio to the virtual microphone.
+        // Playout drives the receiver clock and stays muted unless 监听 is on.
+        // The sink sends audio to the virtual microphone.
         .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         .setAudioBufferCallback { buf, _, _, _, _, ts -> fill(buf); ts }
         .createAudioDeviceModule()
@@ -120,12 +121,20 @@ class CloudSession(
             ByteArray(buf.capacity())
         }
         denoise(pcm)
+        monitor()
         buf.clear()
         buf.put(pcm)
     }
 
     // Create the denoiser when the switch turns on and free it when it turns off so no state carries over.
     private var ns: Rnnoise? = null
+
+    private var hearing = false
+
+    private fun monitor() {
+        val on = Prefs.monitor(context)
+        if (on != hearing) { hearing = on; adm.setSpeakerMute(!on) }
+    }
 
     private fun denoise(pcm: ByteArray) {
         val on = Prefs.denoise(context)

@@ -17,6 +17,8 @@ Pitch, formant and auto-tune changes apply live. Switching voices reconnects the
 
 Turn on **降噪** (Noise suppression) to reduce background noise. RNNoise processes your mic audio before the app streams it. This adds 20 ms of latency.
 
+Turn on **监听** (Monitor) to hear the same converted voice other apps receive. Your phone plays it at media volume. Wear headphones so the mic doesn't pick up the voice from the speaker.
+
 <details>
 <summary>Start the virtual microphone with adb</summary>
 
