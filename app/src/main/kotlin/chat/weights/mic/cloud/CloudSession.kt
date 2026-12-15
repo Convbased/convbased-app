@@ -283,7 +283,7 @@ class CloudSession(
         return when {
             code == SERVICE_READY -> { ready = true; backoff = MIN_BACKOFF_MS; status("变声中"); inbox.put(Event.Changed); null }
             code == 2004 -> End(0, "存在未支付的使用记录，请先在官网完成支付")
-            code == 2003 -> { status("模型不存在，请重新选择"); End(POLL_MS) }
+            code == 2003 -> { status("选中的声音模型不存在，请重新选择"); End(POLL_MS) }
             code == 2001 -> retry("语音服务暂时繁忙")
             // The server message is a web translation key. Show the numeric code in the app.
             code in 2000..2999 -> { Log.w(TAG, "notice $code ${m.optString("message")}"); retry("语音服务出错（$code）") }
