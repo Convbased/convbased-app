@@ -27,6 +27,7 @@ MicMask includes code from atri-vc.
 | Component | License |
 |---|---|
 | WebRTC for Android `io.github.webrtc-sdk:android` (libwebrtc) | [BSD-3-Clause](notices/WebRTC-BSD-3.txt) and [WebRTC patent grant](notices/WebRTC-PATENTS.txt) |
+| [`app/src/main/cpp/rnnoise`](app/src/main/cpp/rnnoise/) contains RNNoise 0.2 and its built-in model. We copied `src/` (except the two tool programs), `include/`, `COPYING`, `AUTHORS` and `README` from `rnnoise-0.2.tar.gz`. The release's ARM code includes `os_support.h`, which the tarball lacks, so we use `src/vec_neon.h` from upstream commit 372f7b4. All other files are unchanged. | [BSD-3-Clause](app/src/main/cpp/rnnoise/COPYING) |
 | Shizuku API and Provider `dev.rikka.shizuku` | [Apache-2.0](notices/Apache-2.0.txt) |
 | OkHttp `com.squareup.okhttp3:okhttp` | Apache-2.0 |
 | Backdrop and Shapes `io.github.kyant0:backdrop`, `io.github.kyant0:shapes` (Kyant0/AndroidLiquidGlass) | Apache-2.0 |

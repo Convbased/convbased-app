@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.os.RemoteException
 import android.os.SystemClock
 import android.util.Log
+import chat.weights.mic.Prefs
 import chat.weights.mic.brief
 import chat.weights.mic.shell.IVirtualMic
 import kotlinx.coroutines.CoroutineScope
@@ -42,7 +43,7 @@ import kotlin.concurrent.thread
  * Disabling real-time conversion in the console pauses streaming.
  */
 class CloudSession(
-    context: Context,
+    private val context: Context,
     private val device: Device,
     private val clientId: String,
     private val mic: IVirtualMic,
@@ -106,6 +107,7 @@ class CloudSession(
         poller.shutdownNow()
         factory.dispose()
         adm.release()
+        ns?.close()
     }
 
     // The virtual microphone supplies 10 ms frames without a second AudioRecord.
@@ -117,8 +119,21 @@ class CloudSession(
             Thread.sleep(10)
             ByteArray(buf.capacity())
         }
+        denoise(pcm)
         buf.clear()
         buf.put(pcm)
+    }
+
+    // Create the denoiser when the switch turns on and free it when it turns off so no state carries over.
+    private var ns: Rnnoise? = null
+
+    private fun denoise(pcm: ByteArray) {
+        val on = Prefs.denoise(context)
+        when {
+            on && ns == null -> ns = Rnnoise()
+            !on && ns != null -> { ns!!.close(); ns = null }
+        }
+        ns?.process(pcm)
     }
 
     private val sink = AudioTrackSink { data, bits, rate, channels, frames, _ ->

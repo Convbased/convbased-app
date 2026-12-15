@@ -15,6 +15,8 @@ The app streams microphone audio to [Convbased](https://weights.chat/) over WebR
 
 Pitch, formant and auto-tune changes apply live. Switching voices reconnects the stream. During conversion, the app checks the [web console](https://weights.chat/app/open-center) every 20 seconds for changes to the same key. If streaming is disabled, turn on **实时服务** in the console.
 
+Turn on **降噪** (Noise suppression) to reduce background noise. RNNoise processes your mic audio before the app streams it. This adds 20 ms of latency.
+
 <details>
 <summary>Start the virtual microphone with adb</summary>
 
@@ -32,7 +34,7 @@ CLASSPATH="$apk" setsid nohup app_process -Djava.class.path="$apk" /system/bin \
 
 ## Build from source
 
-Use JDK 21, Android SDK Platform 37.2 and Build Tools 36.0.0. Connect a phone with USB debugging enabled.
+Use JDK 21, Android SDK Platform 37.2 and Build Tools 36.0.0. Gradle installs the NDK and CMake to build RNNoise. Connect a phone with USB debugging enabled.
 
 ```sh
 ./gradlew installDebug

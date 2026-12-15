@@ -80,6 +80,7 @@ import chat.weights.mic.ui.Dot
 import chat.weights.mic.ui.ErrorText
 import chat.weights.mic.ui.Field
 import chat.weights.mic.ui.Glass
+import chat.weights.mic.ui.GlassSwitch
 import chat.weights.mic.ui.Input
 import chat.weights.mic.ui.LevelBar
 import chat.weights.mic.ui.Panel
@@ -117,6 +118,7 @@ private fun Screen() {
     val keyOk = KEY.matches(key)
     val device = remember(key) { Device.of(key) }
     val voice by device.state.collectAsState()
+    var denoise by remember { mutableStateOf(Prefs.denoise(ctx)) }
     var readError by remember { mutableStateOf("") }
     var choosing by remember { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -193,18 +195,24 @@ private fun Screen() {
                     }
                 }
 
-                if (st.running) Panel(scene, "麦克风") {
-                    Field("音量") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            LevelBar(st.levelDb, Modifier.weight(1f))
-                            Text("${"%.0f".format(st.levelDb)} dB", color = Cbs.Text300, modifier = Modifier.width(76.dp).padding(start = 12.dp))
+                Panel(scene, "麦克风") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("降噪", style = Cbs.sm, color = Cbs.Text200, modifier = Modifier.weight(1f))
+                        GlassSwitch("降噪", denoise) { denoise = it; Prefs.setDenoise(ctx, it) }
+                    }
+                    if (st.running) {
+                        Field("音量") {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                LevelBar(st.levelDb, Modifier.weight(1f))
+                                Text("${"%.0f".format(st.levelDb)} dB", color = Cbs.Text300, modifier = Modifier.width(76.dp).padding(start = 12.dp))
+                            }
+                        }
+                        Field("应用") {
+                            Text(if (st.targets.isEmpty()) "现在没有应用在录音" else st.targets.joinToString("、"), color = Cbs.Text300)
                         }
                     }
-                    Field("应用") {
-                        Text(if (st.targets.isEmpty()) "现在没有应用在录音" else st.targets.joinToString("、"), color = Cbs.Text300)
-                    }
+                    if (st.micError.isNotEmpty()) ErrorText(st.micError)
                 }
-                if (st.micError.isNotEmpty()) Panel(scene, "麦克风") { ErrorText(st.micError) }
                 Spacer(Modifier.navigationBarsPadding().height(96.dp))
             }
         }
